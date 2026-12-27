@@ -17,6 +17,7 @@ A pre-commit hook automatically restores the placeholder before any commit so or
 
 ## Recipes
 
-| Recipe                                        | Description                                                                                       |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| [CustomerServiceAgent](customerServiceAgent/) | Service agent that classifies issues, searches the knowledge base, and creates or escalates cases |
+| Recipe                                        | Description                                                                                                  |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| [CustomerServiceAgent](customerServiceAgent/) | Service agent that classifies issues, searches the knowledge base, and creates or escalates cases            |
+| [ContextHandling](contextHandling/)           | Service agent that reads the messaging session with linked variables to recognize customers and create cases |

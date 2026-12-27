@@ -50,7 +50,7 @@ Recipes are organized into **4 progressive categories** that mirror your learnin
 **Build intelligence!** Control how your agent thinks, decides, and processes information.
 
 - **ReasoningInstructions** - Procedural instructions with `instructions:->` and `run` actions
-- **ContextHandling** - Leverage context data and `readonly` linked variables effectively
+- **ContextHandling** - Read messaging session data with linked variables (Service Agent, in `force-app-service`)
 - **AfterReasoning** - Use lifecycle hooks for pre/post-reasoning logic
 - **AdvancedReasoningPatterns** - Complex multi-step reasoning and data aggregation
 
@@ -102,7 +102,7 @@ Building on the foundation with more sophisticated patterns.
 | **ComplexStateManagement**   | Advanced state              | Object manipulation, list operations, state patterns      |
 | **AvailableWhenFiltering**   | Action filtering            | `available when`, context-based action visibility         |
 | **ConditionalLogicPatterns** | Control flow                | `if`/`else`, comparisons, logical operators               |
-| **ContextHandling**          | Session data                | `readonly` variables, context sources, session management |
+| **ContextHandling**          | Session data                | `linked` variables, context sources, empty-value handling |
 | **ActionChaining**           | Action chaining             | Sequential action execution with `run`, one-level depth   |
 | **AdvancedInputBindings**    | Action inputs               | Fixed vs bound vs LLM-filled parameters                   |
 | **PromptTemplateActions**    | Prompt Templates as actions | Invoke Prompt Templates via actions, bind inputs/outputs  |

@@ -56,8 +56,11 @@ cmd.exe /c sf project deploy start --source-dir force-app-service
 call :checkForError
 @echo:
 
-echo Assigning service agent permission set...
+echo Assigning service agent permission sets...
 cmd.exe /c sf org assign permset -n Customer_Service_Agent_Data --on-behalf-of %AGENT_USER%
+call :checkForError
+@echo:
+cmd.exe /c sf org assign permset -n Context_Handling_Data --on-behalf-of %AGENT_USER%
 call :checkForError
 @echo:
 
