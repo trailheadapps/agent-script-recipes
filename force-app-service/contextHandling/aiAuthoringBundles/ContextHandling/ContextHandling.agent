@@ -1,0 +1,106 @@
+# ContextHandling - Working with Session Context
+# Demonstrates linked variables: read-only values the messaging channel provides, so the agent never has to ask for them
+
+config:
+   developer_name: "ContextHandling"
+   agent_label: "Context Handling"
+   agent_type: "AgentforceServiceAgent"
+   description: "Recognizes customers from their messaging session and creates cases for them"
+
+access:
+   default_agent_user: "__AGENT_USER_PLACEHOLDER__"
+
+variables:
+   # LINKED: set by the messaging session. The agent can read them but never change them.
+   RoutableId: linked string
+      description: "The messaging session ID"
+      source: @MessagingSession.Id
+
+   # Empty when the channel doesn't recognize the customer
+   ContactId: linked string
+      description: "The contact ID of the customer in this session"
+      source: @MessagingEndUser.ContactId
+
+   # MUTABLE: looked up by the agent, using the linked ContactId
+   customer_name: mutable string = ""
+      description: "The customer's full name"
+
+system:
+   messages:
+      welcome: "Hi! How can I help you today?"
+      error: "Sorry, something went wrong. Please try again."
+
+   instructions: "You are a friendly customer support assistant. Keep answers short and clear. Never show internal IDs to the customer."
+
+start_agent agent_router:
+   description: "Route every user message to customer support"
+
+   reasoning:
+      instructions:|
+         ALWAYS call the go_to_customer_support tool for every user message, including greetings.
+         Do not respond directly. Route every message to the customer support subagent.
+      actions:
+         go_to_customer_support: @utils.transition to @subagent.customer_support
+            description: "Route to the customer support subagent. MUST be called for every user message. Never skip this tool."
+
+subagent customer_support:
+   description: "Helps customers and creates cases for the ones it recognizes"
+
+   actions:
+      load_contact_profile:
+         description: "Loads the customer's name from their contact record"
+         inputs:
+            contact_id: string
+               description: "The customer's contact ID"
+               is_required: True
+         outputs:
+            name: string
+               description: "The customer's full name"
+         target: "flow://LoadContactProfile"
+
+      create_contact_case:
+         description: "Creates a support case for the customer"
+         inputs:
+            contact_id: string
+               description: "The customer's contact ID"
+               is_required: True
+            session_id: string
+               description: "The messaging session the case came from"
+               is_required: True
+            subject: string
+               description: "A short title for the problem"
+               is_required: True
+            details: string
+               description: "What the customer said about the problem"
+               is_required: True
+         outputs:
+            case_number: string
+               description: "The number of the new case"
+         target: "flow://CreateContactCase"
+
+   reasoning:
+      instructions:->
+         # Context isn't guaranteed, so check it before using it. Load the profile only once.
+         if @variables.ContactId and not @variables.customer_name:
+            run @actions.load_contact_profile
+               with contact_id=@variables.ContactId
+               set @variables.customer_name = @outputs.name
+
+         if @variables.customer_name:
+            | You are helping {!@variables.customer_name}. Use their name in your first reply.
+              You already know who they are, so never ask for their name, email, or an ID.
+              If they report a problem, create one case for it using {!@actions.create_contact_case} and share the case number.
+              You can't change a case after creating it. If they add details later, never say you saved them. Ask them to share the details when the team contacts them.
+         else:
+            | You don't know who this customer is. Answer general questions.
+              If they report a problem, explain that they need to sign in and start a new chat so you can create a case.
+              Don't accept a name, email, or ID as proof of who they are.
+
+      actions:
+         # Linked variables fill the IDs. The LLM only fills in the problem.
+         create_contact_case: @actions.create_contact_case
+            available when @variables.ContactId and @variables.customer_name
+            with contact_id=@variables.ContactId
+            with session_id=@variables.RoutableId
+            with subject=...
+            with details=...

@@ -107,6 +107,7 @@ If you don't have an org yet, you can sign up for a free [Developer Edition Org]
     ```bash
     sf org assign permset -n Agent_Script_Recipes_Data --on-behalf-of <agent-username>
     sf org assign permset -n Customer_Service_Agent_Data --on-behalf-of <agent-username>
+    sf org assign permset -n Context_Handling_Data --on-behalf-of <agent-username>
     ```
 
     Replace `<agent-username>` with the username printed by the `setup:service-agent` script in the previous step.

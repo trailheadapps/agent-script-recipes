@@ -47,8 +47,9 @@ echo "Deploying service agent recipes..." && \
 sf project deploy start --source-dir force-app-service && \
 echo "" && \
 
-echo "Assigning service agent permission set..." && \
+echo "Assigning service agent permission sets..." && \
 sf org assign permset -n Customer_Service_Agent_Data --on-behalf-of "$agent_user" && \
+sf org assign permset -n Context_Handling_Data --on-behalf-of "$agent_user" && \
 echo "" && \
 
 echo "Opening org..." && \
