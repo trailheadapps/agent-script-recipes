@@ -52,7 +52,7 @@
         "lint-staged": "^17.6.2",
         "playwright": "^1.65.1",
         "prettier": "^3.10.1",
-        "prettier-plugin-apex": "^2.4.0"
+        "prettier-plugin-apex": "^3.0.0"
     },
     "volta": {
         "node": "22.16.0"
